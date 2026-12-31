@@ -34,12 +34,6 @@ end
 
 Encoding.default_external = Encoding::UTF_8
 Encoding.default_internal = Encoding::UTF_8
-if opts.file?
-  file = File.new(opts[:file], 'w')
-  Est.log.info("output saving into #{file.path}")
-else
-  file = STDOUT
-end
 output = Est::Base.new(opts).xml
 if opts[:format].nil? || opts[:format] == 'text'
   xslt = File.join(File.dirname(File.dirname(__FILE__)), 'assets', 'est-text.xsl')
@@ -53,4 +47,11 @@ elsif opts[:format] == 'xml'
 else
   raise 'invalid format, use html, text, or xml'
 end
-file << output
+if opts.file?
+  File.open(opts[:file], 'w') do |file|
+    Est.log.info("output saving into #{file.path}")
+    file << output
+  end
+else
+  STDOUT << output
+end
