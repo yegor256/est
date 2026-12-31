@@ -39,6 +39,10 @@ Feature: Command Line Processing
         best-case: 8
         most-likely: 16
     """
+    And I have a "out.xml" file with content:
+    """
+    <previous>old estimate</previous>
+    """
     When I run bin/est with "-v -d . -t xml -f out.xml"
     Then Exit code is zero
     And Stdout contains "reading ."
@@ -81,3 +85,27 @@ Feature: Command Line Processing
     """
     When I run bin/est with "--some-unknown-option"
     Then Exit code is not zero
+
+  Scenario: Invalid format keeps the existing output
+    Given I have a "result.xml" file with content:
+    """
+    <previous>keep me</previous>
+    """
+    When I run bin/est with "-d . -t typo -f result.xml"
+    Then Exit code is not zero
+    And XML file "result.xml" matches "/previous[text()='keep me']"
+
+  Scenario: Invalid estimate keeps the existing output
+    Given I have a "result.xml" file with content:
+    """
+    <previous>keep me</previous>
+    """
+    And I have a "broken.est" file with content:
+    """
+    date: 19-08-2017
+    author: Yegor Bugayenko
+    method: unsupported
+    """
+    When I run bin/est with "-d . -t xml -f result.xml"
+    Then Exit code is not zero
+    And XML file "result.xml" matches "/previous[text()='keep me']"
